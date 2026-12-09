@@ -2,6 +2,8 @@
   const root = document.documentElement;
   const themeButtons = Array.from(document.querySelectorAll('.theme-button'));
   const navLinks = Array.from(document.querySelectorAll('.sidebar-nav a'));
+  const navToggle = document.querySelector('.sidebar-toggle');
+  const sidebar = navToggle && navToggle.closest('.site-sidebar');
   const pageLabels = {
     projects:'Projects',
     experience:'Experience',
@@ -12,6 +14,36 @@
     contact:'Contact'
   };
   const activePage = document.body.dataset.page || 'home';
+
+  function setNavigationOpen(isOpen) {
+    if (!navToggle || !sidebar) {
+      return;
+    }
+
+    sidebar.classList.toggle('is-open', isOpen);
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+    navToggle.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
+  }
+
+  if (navToggle) {
+    navToggle.addEventListener('click', () => {
+      setNavigationOpen(navToggle.getAttribute('aria-expanded') !== 'true');
+    });
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => setNavigationOpen(false));
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && navToggle.getAttribute('aria-expanded') === 'true') {
+        setNavigationOpen(false);
+        navToggle.focus();
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900) {
+        setNavigationOpen(false);
+      }
+    }, {passive:true});
+  }
 
   document.body.classList.toggle('home-page', activePage === 'home');
   document.body.classList.toggle('single-page', activePage !== 'home');

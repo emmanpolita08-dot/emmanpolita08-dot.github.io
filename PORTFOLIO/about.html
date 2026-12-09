@@ -5,24 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Emmanuel D. Polita – About</title>
 <meta name="description" content="Portfolio of Emmanuel D. Polita, web developer from San Fernando, Pampanga, building end-to-end web applications and database-backed projects.">
-<link rel="stylesheet" href="assets/portfolio.css">
+<link rel="stylesheet" href="assets/portfolio.css?v=mobile-navigation">
 </head>
 <body data-page="about" class="single-page">
 <aside class="site-sidebar" aria-label="Portfolio sidebar">
+  <button class="sidebar-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Open navigation">
+    <span></span><span></span><span></span><span></span>
+  </button>
   <a class="sidebar-brand" href="index.html" aria-label="Home">
     <strong>Emmanuel D. Polita</strong>
     <span>Web Developer</span>
   </a>
-  <div class="sidebar-section-label"><span>Explore</span></div>
-  <nav class="sidebar-nav" aria-label="Main">
-    <a href="projects.html">Projects</a>
-    <a href="experience.html">Experience</a>
-    <a href="stack.html">Stack</a>
-    <a href="certifications.html">Certifications</a>
-    <a href="blog.html">Blog</a>
-    <a href="about.html">About</a>
-    <a href="contact.html">Contact</a>
-  </nav>
+  <div class="sidebar-menu" id="primary-navigation">
+    <a class="mobile-menu-brand" href="index.html" aria-label="Home">
+      <img src="assets/mobile-menu-logo.png" alt="Emmanuel D. Polita, Web Developer" width="120" height="38">
+    </a>
+    <div class="sidebar-section-label"><span>Explore</span></div>
+    <nav class="sidebar-nav" aria-label="Main">
+      <a href="projects.html">Projects</a>
+      <a href="experience.html">Experience</a>
+      <a href="stack.html">Stack</a>
+      <a href="certifications.html">Certifications</a>
+      <a href="blog.html">Blog</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
   <div class="sidebar-bottom">
     <div class="sidebar-presence">
       <img class="sidebar-avatar" src="me.jpg" alt="" width="24" height="24">
