@@ -967,86 +967,98 @@ img,svg,iframe{max-width:100%}
   .hm-cert em::after{content:"↗";font-size:.8rem}
 }
 /* =========================================================
-   Mobile app layout (phones, 760px and below)
+   Mobile layout (phones, 760px and below)
+   Pattern: one column, big portrait + name, simple lowercase
+   headings, fanned projects, list rows, stacked cards, timeline.
    ========================================================= */
-.m-tabbar,.m-shade{display:none}
+.hm-post-thumb{display:none}
 @media(max-width:760px){
-  :root{--tabbar-h:64px}
-  body{padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom))}
-  /* Slim app header: brand + theme only; navigation moves to the tab bar */
-  .site-sidebar{top:0;z-index:30;min-height:56px;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top));background:var(--bg)}
-  .site-sidebar .sidebar-toggle{display:none}
-  .sidebar-brand strong{font-size:.86rem}
-  .sidebar-brand span{font-size:.62rem}
+  .site-main{overflow-x:clip}
+  body.home-page main.wrap.hm{display:flex;flex-direction:column}
+  body.home-page main.hm>*{order:20}
+  body.home-page main.hm>.hm-hero{order:1}
+  body.home-page main.hm>.hm-facts{order:2}
+  body.home-page main.hm>#projects{order:3}
+  body.home-page main.hm>#about{order:4}
+  body.home-page main.hm>#certifications{order:5}
+  body.home-page main.hm>#home-github{order:6}
+  body.home-page main.hm>#experience{order:7}
+  body.home-page main.hm>#blog{order:8}
+  body.home-page main.hm>.hm-feature{display:none}
 
-  /* Bottom tab bar */
-  .m-tabbar{position:fixed;right:0;bottom:0;left:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);height:calc(var(--tabbar-h) + env(safe-area-inset-bottom));padding:6px 6px env(safe-area-inset-bottom);border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-  .m-tabbar a,.m-tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;margin:0;padding:0;border:0;border-radius:12px;background:none;color:var(--muted);font:500 .64rem var(--sans);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s ease,background-color .2s ease}
-  .m-tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:translate .2s var(--ease-out)}
-  .m-tabbar [aria-current="page"],.m-tabbar [data-active],.m-tabbar [aria-expanded="true"]{color:var(--accent)}
-  .m-tabbar [aria-current="page"] svg,.m-tabbar [data-active] svg{translate:0 -1px}
-  .m-tabbar [aria-current="page"]::after,.m-tabbar [data-active]::after{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;margin-top:-1px}
-  .m-tabbar a:active,.m-tabbar button:active{background:color-mix(in srgb,var(--accent) 12%,transparent)}
-
-  /* "More" opens the full menu as a bottom sheet */
-  .m-shade{position:fixed;inset:0;z-index:35;display:block;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s ease}
-  body.m-sheet-open .m-shade{opacity:1;pointer-events:auto}
-  body.m-sheet-open{overflow:hidden}
-  .site-sidebar .sidebar-menu{position:fixed;top:auto;right:0;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom));left:0;z-index:36;padding:0 18px;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;background:var(--card);transform:translateY(24px);box-shadow:0 -20px 40px -20px rgba(0,0,0,.5)}
-  .site-sidebar.is-open .sidebar-menu{max-height:min(70vh,520px);padding:10px 18px 18px;transform:none}
-  .site-sidebar .sidebar-menu::before{content:"";align-self:center;flex:0 0 auto;width:40px;height:4px;margin:0 0 12px;border-radius:4px;background:var(--line)}
-  .site-sidebar .mobile-menu-brand{display:none}
-  .sidebar-menu .sidebar-nav a{min-height:46px;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;font-size:.95rem}
-  .sidebar-menu .sidebar-nav a.is-plain{padding-left:12px}
-
-  /* Home: app-style profile header */
-  body.home-page .hm .hm-hero{justify-items:center;gap:14px;padding:28px 0 24px;text-align:center}
-  body.home-page .hm .hm-hero .hm-photo{width:128px;height:128px;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 18%;box-shadow:0 0 0 3px var(--bg),0 0 0 5px color-mix(in srgb,var(--accent) 70%,transparent);-webkit-mask-image:none;mask-image:none}
-  body.home-page .hm .hm-hero h1{margin-bottom:10px;font-size:clamp(1.6rem,7.4vw,2rem)}
-  .hm-intro p{font-size:.92rem;line-height:1.65}
-  /* Actions as large touch buttons, 2 x 2 */
-  .hm-links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+  /* Hero: large halftone portrait, big left-aligned name */
+  body.home-page .hm .hm-hero{justify-items:stretch;gap:18px;padding:20px 0 28px;text-align:left}
+  body.home-page .hm .hm-hero .hm-photo{justify-self:center;width:min(270px,74vw);height:auto;aspect-ratio:1/1}
+  body.home-page .hm .hm-hero h1{margin:0 0 10px;font-size:clamp(2rem,9.4vw,2.6rem);line-height:1.05;letter-spacing:-.045em;white-space:normal}
+  .hm-intro p{font-size:.95rem;line-height:1.65}
+  .hm-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:22px}
   .hm-links::before{content:none}
-  .hm-links a,.hm-links a.hm-email{order:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:600 .86rem var(--sans);background-image:none}
-  .hm-links a.hm-email{border-color:transparent;background:var(--accent);color:var(--accent-ink)}
+  .hm-links a,.hm-links a.hm-email{order:0}
+  .hm-links a.hm-email{padding:10px 18px}
 
-  /* Facts: swipeable chips, stats as tiles */
-  .hm-facts-row:first-child{display:flex;gap:10px;margin:0 -18px;padding:2px 18px 4px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border:0}
-  .hm-facts-row:first-child::-webkit-scrollbar{display:none}
-  .hm-facts-row:first-child .hm-fact{flex:0 0 auto;scroll-snap-align:start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-  .hm-facts-row:last-child{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;border:0}
-  .hm-facts-row:last-child .hm-stat{padding:14px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-  .hm-facts::after{display:none}
-  body.home-page .hm .hm-facts{padding-bottom:8px}
+  /* Headings: plain lowercase titles, no numbers or rules */
+  .hm-num{display:none}
+  .hm-head{align-items:center;padding-bottom:0;border-bottom:0}
+  body.home-page .hm .hm-head h2{color:var(--ink);font:700 1.4rem/1.2 var(--sans);letter-spacing:-.03em}
+  body.home-page .hm .hm-section{padding-top:56px}
 
-  /* Latest post as a card */
-  body.home-page .hm .hm-feature{grid-template-columns:76px minmax(0,1fr);margin-top:20px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
-  .hm-feature img{width:76px;height:76px}
+  /* Projects: keep the fan, peeking off both edges */
+  body.home-page .hm .hm-fan{position:relative;display:block;height:450px;margin:28px 0 0;padding:0;overflow:visible}
+  body.home-page .hm .hm-fan-card,body.home-page .hm .hm-fan-card[data-fan-pos]{position:absolute;top:0;left:50%;flex:none;width:min(290px,78%);margin:0;box-shadow:0 24px 50px -24px rgba(0,0,0,.6)}
+  body.home-page .hm .hm-fan-card[data-fan-pos="center"]{z-index:3;opacity:1;transform:translateX(-50%)}
+  body.home-page .hm .hm-fan-card[data-fan-pos="left"]{z-index:1;opacity:.55;cursor:pointer;transform:translateX(-112%) translateY(34px) rotate(-8deg) scale(.9)}
+  body.home-page .hm .hm-fan-card[data-fan-pos="right"]{z-index:1;opacity:.55;cursor:pointer;transform:translateX(12%) translateY(34px) rotate(8deg) scale(.9)}
+  body.home-page .hm .hm-fan-card .project-preview{height:150px}
+  body.home-page .hm .hm-fan-card .project-screen{height:108px}
+  .hm-fan-hint{display:block;margin-top:6px;font-size:0}
+  .hm-fan-hint::after{content:"Tap a side card to bring it forward.";font-size:.64rem}
 
-  /* Blog list as tappable rows */
-  .hm-posts a{padding:14px 0}
+  /* What I do: icon list */
+  .hm-do{display:grid;grid-template-columns:1fr;gap:18px;margin-top:22px}
+  .hm-do>li{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:16px;align-items:center;padding:0;border:0;background:none;text-align:left}
+  .hm-do>li svg{grid-row:1/3;margin:0}
+  .hm-do>li strong{grid-column:2;margin:0}
+  .hm-do>li span{grid-column:2}
 
-  /* Projects: horizontal swipe carousel */
-  .hm-fan{display:flex;gap:12px;height:auto;margin:20px -18px 0;padding:0 18px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;scrollbar-width:none}
-  .hm-fan::-webkit-scrollbar{display:none}
-  body.home-page .hm .hm-fan-card,body.home-page .hm .hm-fan-card[data-fan-pos]{flex:0 0 84%;width:auto;margin:0;scroll-snap-align:start;box-shadow:none}
-  .hm-fan-hint{display:block;margin-top:10px;font-size:0}
-  .hm-fan-hint::after{content:"Swipe to see more →";font-size:.64rem}
+  /* Certifications: stacked, slightly tilted cards */
+  .hm-certs{display:grid;grid-template-columns:1fr;gap:0;margin-top:24px}
+  body.home-page .hm .hm-cert{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:180px;padding:22px 22px 20px;border-radius:18px;text-align:left;box-shadow:0 18px 40px -22px rgba(0,0,0,.7)}
+  body.home-page .hm .hm-cert+.hm-cert{margin-top:-16px}
+  body.home-page .hm .hm-cert:nth-child(1){z-index:3;rotate:-.6deg}
+  body.home-page .hm .hm-cert:nth-child(2){z-index:2;rotate:.8deg}
+  body.home-page .hm .hm-cert:nth-child(3){z-index:1;rotate:-.4deg}
+  body.home-page .hm .hm-cert img{width:56px;height:56px;margin:0 0 18px;border-radius:12px}
+  body.home-page .hm .hm-cert strong{font-size:1.08rem;line-height:1.25}
+  body.home-page .hm .hm-cert span{margin-top:6px;font:.86rem var(--sans);letter-spacing:0;text-transform:none}
+  body.home-page .hm .hm-cert em{position:absolute;right:20px;bottom:18px;margin:0;font-size:0}
+  body.home-page .hm .hm-cert em::after{content:"↗";font-size:.85rem}
 
-  /* What I do: 2-column tiles */
-  .hm-do{grid-template-columns:1fr 1fr;gap:10px}
-  .hm-do>li{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  /* Experience: timeline with dots and cards */
+  .hm-rows{position:relative;margin-top:22px;padding-left:40px;border:0}
+  .hm-rows::before{content:"";position:absolute;top:14px;bottom:14px;left:13px;border-left:2px dotted var(--line)}
+  .hm-rows>li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;margin-bottom:12px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+  .hm-rows>li::before{content:"";position:absolute;top:16px;left:-38px;width:24px;height:24px;border-radius:50%;background:var(--ink)}
+  .hm-rows>li+li::before{left:-34px;width:16px;height:16px;opacity:.6}
+  .hm-rows>li strong{grid-column:1;grid-row:1;font-size:.98rem}
+  .hm-rows>li span{grid-column:1;grid-row:2;margin-top:2px;color:var(--muted);font-size:.84rem;text-align:left}
+  .hm-rows>li time{grid-column:2;grid-row:1;color:var(--muted);font:.66rem var(--mono)}
 
-  /* Stack chips: one swipeable line */
-  .hm-chips{flex-wrap:nowrap;margin:0 -18px;padding:0 18px 4px;overflow-x:auto;scrollbar-width:none}
-  .hm-chips::-webkit-scrollbar{display:none}
-  .hm-chips>li{flex:0 0 auto}
-
-  /* Footer sits above the tab bar */
-  footer{padding:24px 0 20px}
+  /* Blog: thumbnail rows */
+  .hm-posts{margin-top:14px}
+  .hm-posts a{display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;align-items:center;padding:14px 0}
+  .hm-post-thumb{display:block;grid-row:1/3;width:84px;height:84px;object-fit:cover;border-radius:12px;filter:grayscale(1)}
+  .hm-posts a strong{grid-column:2;grid-row:1;align-self:end;font-size:.98rem}
+  .hm-posts a time{grid-column:2;grid-row:2;align-self:start;margin-top:4px;text-align:left}
+  .hm-posts a span{display:none}
 }
-@media(max-width:760px) and (prefers-reduced-motion:reduce){.m-shade,.m-tabbar a,.m-tabbar svg{transition:none}}
 @media(max-width:760px){
-  body.m-sheet-open .site-sidebar{z-index:37}
-  body.home-page .hm .hm-facts .hm-facts-row:first-child{margin:0 -18px;padding:2px 18px 4px;scroll-padding:0 18px}
+  body.home-page main.wrap.hm>*{align-self:stretch;width:auto;min-width:0;margin-left:0;margin-right:0}
+  body.home-page .hm .hm-fan{height:440px}
+}
+/* Mobile hamburger menu: clean list of every page */
+@media(max-width:900px){
+  .sidebar-menu .mobile-menu-brand{display:none}
+  .site-sidebar.is-open .sidebar-menu{padding:12px 16px 18px;box-shadow:0 24px 40px -20px rgba(0,0,0,.6)}
+  .sidebar-menu .sidebar-nav a{display:flex;align-items:center;gap:12px;min-height:46px;padding:10px 12px;border-radius:12px;font-size:.98rem}
+  .sidebar-menu .sidebar-divider{margin:8px 12px}
 }
