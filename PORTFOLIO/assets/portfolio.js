@@ -14,6 +14,20 @@
     contact:'Contact'
   };
   const activePage = document.body.dataset.page || 'home';
+  const blogViewButtons = Array.from(document.querySelectorAll('[data-blog-view]'));
+  const blogPostList = document.querySelector('[data-blog-list]');
+
+  if (blogPostList) {
+    blogViewButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const view = button.dataset.blogView;
+        blogPostList.dataset.view = view;
+        blogViewButtons.forEach(item => {
+          item.setAttribute('aria-pressed', String(item === button));
+        });
+      });
+    });
+  }
 
   function setNavigationOpen(isOpen) {
     if (!navToggle || !sidebar) {
@@ -78,8 +92,18 @@
   }
 
   themeButtons.forEach(button => {
-    button.addEventListener('click', () => setTheme(button.dataset.themeChoice));
+    button.addEventListener('click', () => {
+      setTheme(button.dataset.themeChoice);
+      try { localStorage.setItem('portfolio-theme', button.dataset.themeChoice); } catch (error) {}
+    });
   });
+
+  // Start from the saved choice, or from the device's light/dark setting.
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem('portfolio-theme'); } catch (error) {}
+  setTheme(savedTheme === 'light' || savedTheme === 'dark'
+    ? savedTheme
+    : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
   const search = document.getElementById('stack-search');
   const filters = Array.from(document.querySelectorAll('.stack-filter'));
@@ -305,7 +329,8 @@
         }
       }
 
-      const viewportWidth = Math.max(320, Math.min(960, scrollFrame.clientWidth));
+      const fixedWidth = parseInt(previewIframe.dataset.previewWidth, 10);
+      const viewportWidth = fixedWidth > 0 ? fixedWidth : Math.max(320, Math.min(960, scrollFrame.clientWidth));
       const scale = Math.min(1, scrollFrame.clientWidth / viewportWidth);
       previewIframe.style.width = `${viewportWidth}px`;
       designPlane.style.width = `${scrollFrame.clientWidth}px`;
@@ -394,4 +419,131 @@
       }
     }
   });
+
+  // Copy-to-clipboard buttons (contact page).
+  document.querySelectorAll('[data-copy]').forEach(button => {
+    button.addEventListener('click', () => {
+      const text = button.dataset.copy;
+      const done = () => {
+        button.textContent = 'Copied';
+        button.classList.add('is-copied');
+        setTimeout(() => {
+          button.textContent = 'Copy';
+          button.classList.remove('is-copied');
+        }, 1800);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {});
+      } else {
+        const field = document.createElement('textarea');
+        field.value = text;
+        document.body.appendChild(field);
+        field.select();
+        document.execCommand('copy');
+        field.remove();
+        done();
+      }
+    });
+  });
+
+  // Project fan: clicking a side card brings it to the centre.
+  document.querySelectorAll('[data-fan]').forEach(fan => {
+    const fanCards = Array.from(fan.querySelectorAll('[data-fan-pos]'));
+    const isStacked = () => window.matchMedia('(max-width: 760px)').matches;
+    fanCards.forEach(card => {
+      card.addEventListener('click', event => {
+        const position = card.dataset.fanPos;
+        if (position === 'center' || isStacked()) {
+          return;
+        }
+        event.preventDefault();
+        const order = ['left', 'center', 'right'];
+        const shift = position === 'left' ? 1 : -1;
+        fanCards.forEach(other => {
+          const index = order.indexOf(other.dataset.fanPos);
+          other.dataset.fanPos = order[(index + shift + 3) % 3];
+        });
+      });
+    });
+  });
+
+  // Fade content in as it scrolls into view. Items in the same list appear one
+  // after another; once an item has appeared its reveal state is removed so its
+  // own hover transitions work normally again.
+  if ('IntersectionObserver' in window && !reducedMotion) {
+    const revealSelector = [
+      '.hm-facts-row > *', '.hm-feature', '.hm-head', '.hm-posts > li', '.hm-fan', '.hm-do > li',
+      '.hm-rows > li', '.hm-subhead', '.hm-chips > li', '.hm-certs > .hm-cert', '.hm-dots',
+      '.xp-org', '.ct-list > li', '.ct-topics > li', '.pg-h2',
+      'body.single-page .project-grid > .project-card', '.blog-post-list > .blog-card',
+      'body.single-page #certifications .grid > .card', '.stack-category'
+    ].join(',');
+    const revealTargets = Array.from(document.querySelectorAll(revealSelector));
+    const finishReveal = target => {
+      target.removeAttribute('data-reveal');
+      target.classList.remove('is-visible');
+      target.style.removeProperty('--reveal-delay');
+    };
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) {
+          return;
+        }
+        const target = entry.target;
+        target.classList.add('is-visible');
+        revealObserver.unobserve(target);
+        const delay = parseInt(target.style.getPropertyValue('--reveal-delay'), 10) || 0;
+        setTimeout(() => finishReveal(target), delay + 800);
+      });
+    }, {rootMargin: '0px 0px -6% 0px', threshold: 0.06});
+
+    revealTargets.forEach(target => {
+      // Leave anything already on screen alone, so nothing flickers on load.
+      if (target.getBoundingClientRect().top < window.innerHeight * 0.92) {
+        return;
+      }
+      const siblings = Array.from(target.parentElement.children).filter(el => el.matches(revealSelector));
+      const index = Math.max(0, siblings.indexOf(target));
+      target.style.setProperty('--reveal-delay', `${Math.min(index, 8) * 70}ms`);
+      target.setAttribute('data-reveal', '');
+      revealObserver.observe(target);
+    });
+    root.classList.add('reveal-ready');
+  }
+})();
+
+/* Mobile app-style bottom tab bar + "More" bottom sheet */
+(() => {
+  const page = document.body.dataset.page || 'home';
+  const toggle = document.querySelector('.sidebar-toggle');
+  const sidebar = toggle && toggle.closest('.site-sidebar');
+  const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const tabs = [
+    {id:'home', href:'index.html', label:'Home', svg:icon('<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>')},
+    {id:'projects', href:'projects.html', label:'Projects', svg:icon('<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/>')},
+    {id:'blog', href:'blog.html', label:'Blog', svg:icon('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>')},
+    {id:'contact', href:'contact.html', label:'Contact', svg:icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')}
+  ];
+  const morePages = ['experience', 'stack', 'certifications'];
+  const bar = document.createElement('nav');
+  bar.className = 'm-tabbar';
+  bar.setAttribute('aria-label', 'Quick navigation');
+  bar.innerHTML = tabs.map(t =>
+    `<a href="${t.href}"${t.id === page ? ' aria-current="page"' : ''}>${t.svg}<span>${t.label}</span></a>`
+  ).join('') + `<button type="button" class="m-more"${morePages.includes(page) ? ' data-active' : ''} aria-label="More pages" aria-expanded="false">${icon('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>')}<span>More</span></button>`;
+  document.body.appendChild(bar);
+
+  const shade = document.createElement('div');
+  shade.className = 'm-shade';
+  document.body.appendChild(shade);
+
+  const more = bar.querySelector('.m-more');
+  const sync = () => {
+    const open = !!sidebar && sidebar.classList.contains('is-open');
+    more.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('m-sheet-open', open);
+  };
+  more.addEventListener('click', () => { if (toggle) toggle.click(); sync(); });
+  shade.addEventListener('click', () => { if (sidebar && sidebar.classList.contains('is-open')) toggle.click(); sync(); });
+  if (sidebar) new MutationObserver(sync).observe(sidebar, {attributes:true, attributeFilter:['class']});
 })();
